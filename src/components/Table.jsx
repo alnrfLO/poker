@@ -112,7 +112,7 @@ export default function Table({ gameState, playerId, onAction, onNewRound, roomI
               />
             </div>
             {!isWaiting && !isOver && (
-              <ActionBar player={me} currentBet={currentBet} onAction={onAction} disabled={!isMyTurn} />
+              <ActionBar player={me} currentBet={currentBet} minRaise={gameState.minRaise} onAction={onAction} disabled={!isMyTurn} />
             )}
           </div>
         )}

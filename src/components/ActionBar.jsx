@@ -4,7 +4,7 @@ import { Chip } from "./ChipStack";
 
 const CHIP_VALUES = [1, 5, 10, 25, 50, 100, 500];
 
-export default function ActionBar({ player, currentBet, onAction, disabled = false }) {
+export default function ActionBar({ player, currentBet, minRaise = 20, onAction, disabled = false }) {
   const [pendingBet, setPendingBet] = useState(0);
 
   if (!player || !player.isHuman || player.status !== PLAYER_STATUS.ACTIVE) return null;
@@ -25,7 +25,15 @@ export default function ActionBar({ player, currentBet, onAction, disabled = fal
   }
 
   const raising = pendingBet > toCall;
-  const label = raising ? `Relancer à ${pendingBet}` : canCheck && pendingBet === 0 ? "Parole" : `Suivre ${toCall}`;
+  const allIn = pendingBet >= maxBet || (!raising && toCall >= maxBet);
+  const raiseTo = Math.min(player.bet + Math.max(pendingBet, toCall + minRaise), player.bet + maxBet);
+  const label = allIn
+    ? `Tapis ${player.bet + maxBet}`
+    : raising
+      ? `Relancer à ${raiseTo}`
+      : canCheck && pendingBet === 0
+        ? "Parole"
+        : `Suivre ${toCall}`;
 
   return (
     <div className="panel p-4 w-full sm:w-[360px] flex flex-col gap-3">
