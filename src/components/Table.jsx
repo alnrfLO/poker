@@ -68,7 +68,7 @@ export default function Table({ gameState, playerId, onAction, onNewRound, roomI
       <header className="topbar">
         <div className="flex items-center gap-4">
           <span className="brand">
-            <span className="brand-mark" aria-hidden="true" />
+            <img src="/logo.svg" alt="" className="w-11 h-11 -my-2" />
             Poker
           </span>
           {roomId && <span className="text-sm text-[var(--text-2)] hidden sm:inline">Salle <span className="num text-[var(--ivory)]">{roomId}</span></span>}

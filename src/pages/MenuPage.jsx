@@ -13,7 +13,7 @@ export default function MenuPage({ onPlay, onRules, onSuits }) {
     <div className="page">
       <header className="topbar">
         <span className="brand">
-          <span className="brand-mark" aria-hidden="true" />
+          <img src="/logo.svg" alt="" className="w-11 h-11 -my-2" />
           Poker
         </span>
         <nav className="flex gap-1">
