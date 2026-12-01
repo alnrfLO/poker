@@ -13,18 +13,41 @@ const SCREENS = {
   GAME: "game",
 };
 
+const SEAT_KEY = "poker-seat";
+
+function readSeat() {
+  try {
+    const seat = JSON.parse(sessionStorage.getItem(SEAT_KEY));
+    return seat && typeof seat.roomId === "string" && Number.isInteger(seat.playerId) ? seat : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSeat(seat) {
+  try {
+    if (seat) sessionStorage.setItem(SEAT_KEY, JSON.stringify(seat));
+    else sessionStorage.removeItem(SEAT_KEY);
+  } catch {
+    return;
+  }
+}
+
 export default function App() {
-  const [screen, setScreen] = useState(SCREENS.MENU);
-  const [roomId, setRoomId] = useState(null);
-  const [playerId, setPlayerId] = useState(null);
+  const [saved] = useState(readSeat);
+  const [screen, setScreen] = useState(saved ? SCREENS.GAME : SCREENS.MENU);
+  const [roomId, setRoomId] = useState(saved?.roomId ?? null);
+  const [playerId, setPlayerId] = useState(saved?.playerId ?? null);
 
   function handleJoinRoom(id, pId) {
     setRoomId(id);
     setPlayerId(pId);
+    writeSeat({ roomId: id, playerId: pId });
     setScreen(SCREENS.GAME);
   }
 
   function handleLeaveGame() {
+    writeSeat(null);
     setRoomId(null);
     setPlayerId(null);
     setScreen(SCREENS.MENU);
