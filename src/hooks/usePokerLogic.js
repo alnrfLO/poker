@@ -41,8 +41,14 @@ const handleAction = useCallback(async (action, raiseAmount = 0) => {
     players[currentPlayerIndex].status = PLAYER_STATUS.FOLDED;
     const active = players.filter((p) => p.status === PLAYER_STATUS.ACTIVE);
     if (active.length === 1) {
-      await updateState({ players, actedIds: newActedIds });
-      await triggerShowdown(players, pot, communityCards || []);
+      const winner = active[0];
+      await updateState({
+        phase: "showdown",
+        actedIds: newActedIds,
+        players: players.map((p) => (p.id === winner.id ? { ...p, chips: p.chips + pot } : p)),
+        winner: { ...winner, byFold: true },
+        winnerHandResult: null,
+      });
       return;
     }
     

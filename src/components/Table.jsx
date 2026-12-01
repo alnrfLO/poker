@@ -85,7 +85,7 @@ export default function Table({ gameState, playerId, onAction, onNewRound, roomI
           players={players}
           currentPlayerIndex={currentPlayerIndex}
           dealerIndex={dealerIndex}
-          showAllCards={isShowdown}
+          showAllCards={isShowdown && !winner?.byFold}
           localPlayerId={playerId}
         />
 

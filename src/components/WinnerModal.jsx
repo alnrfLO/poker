@@ -9,9 +9,9 @@ export default function WinnerModal({ winner, handResult, pot, onNewRound }) {
       <div className="panel dealt w-full max-w-sm p-7 flex flex-col items-center gap-5 text-center">
         <div>
           <h2 id="winner-title" className="font-display text-3xl font-medium">{winner.name} remporte le pot</h2>
-          {handResult && <p className="mt-1 text-[var(--text-2)]">{HAND_NAMES[handResult.rank]}</p>}
+          {winner.byFold ? <p className="mt-1 text-[var(--text-2)]">Tout le monde s'est couché</p> : handResult && <p className="mt-1 text-[var(--text-2)]">{HAND_NAMES[handResult.rank]}</p>}
         </div>
-        {winner.hand?.length > 0 && <Hand cards={winner.hand} size="lg" />}
+        {!winner.byFold && winner.hand?.length > 0 && <Hand cards={winner.hand} size="lg" />}
         <p className="font-display text-4xl num text-[var(--brass)]">+{pot}</p>
         <button className="btn btn-primary w-full" onClick={onNewRound}>Distribuer la manche suivante</button>
       </div>
