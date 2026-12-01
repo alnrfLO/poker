@@ -3,42 +3,49 @@ import Hand from "./Hand";
 import ChipStack from "./ChipStack";
 import { PLAYER_STATUS } from "../utils/constants";
 
-export default function Player({ player, isCurrentPlayer, isDealer, showCards = false , localPlayerId }) {
+export default function Player({ player, isCurrentPlayer, isDealer, showCards = false, localPlayerId, compact = false }) {
   const isFolded = player.status === PLAYER_STATUS.FOLDED;
   const isAllIn = player.status === PLAYER_STATUS.ALL_IN;
+  const isMe = player.id === localPlayerId;
 
   return (
-    <div className={`flex flex-col items-center gap-2 p-3 rounded-2xl transition-all duration-300
-      ${isCurrentPlayer ? "ring-2 ring-yellow-400 scale-105" : ""}
-      ${isFolded ? "opacity-40" : "opacity-100"}
-    `}
-      style={{ background: isCurrentPlayer ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.04)" }}
+    <div
+      className={`flex flex-col items-center gap-2 transition-opacity duration-200 ${isFolded ? "opacity-45" : ""}`}
+      aria-current={isCurrentPlayer ? "true" : undefined}
     >
-      <div className="flex items-center gap-1.5 flex-wrap justify-center">
-        {isDealer && (
-          <span className="bg-white text-black text-xs font-black rounded-full w-5 h-5 flex items-center justify-center">D</span>
-        )}
-        <span className="text-white font-bold text-sm">{player.name}</span>
-        {player.id === localPlayerId && (
-          <span className="text-xs bg-blue-600 rounded-full px-2 py-0.5 text-white font-bold">Toi</span>
-        )}
-        {isFolded && (
-          <span className="text-xs bg-red-800 rounded-full px-2 py-0.5 text-white">Fold</span>
-        )}
-        {isAllIn && (
-          <span className="text-xs bg-orange-600 rounded-full px-2 py-0.5 text-white font-bold">All-in</span>
-        )}
+      {!compact && (
+        <div className={showCards ? "" : "hidden sm:block"}>
+          <Hand cards={player.hand} hidden={!showCards} small />
+        </div>
+      )}
+      <div
+        className="panel flex items-center gap-2.5 px-3 py-2 min-w-[120px]"
+        style={{
+          borderColor: isCurrentPlayer ? "var(--brass)" : undefined,
+          animation: isCurrentPlayer ? "turn-pulse 1.6s ease-in-out infinite" : undefined,
+        }}
+      >
+        <span
+          className="grid place-items-center w-8 h-8 rounded-full text-sm font-semibold shrink-0"
+          style={{ background: isMe ? "var(--brass)" : "var(--night-3)", color: isMe ? "#1b1408" : "var(--ivory)" }}
+        >
+          {player.name.slice(0, 1).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 text-sm font-medium leading-tight">
+            <span className="truncate max-w-[96px]">{player.name}</span>
+            {isDealer && <span className="dealer" title="Donneur">D</span>}
+          </p>
+          <p className="text-[13px] text-[var(--text-2)] num leading-tight">
+            {isFolded ? "Couché" : isAllIn ? "Tapis" : `${player.chips} jetons`}
+          </p>
+        </div>
       </div>
-
-      <Hand cards={player.hand} hidden={!showCards} small />
-
-      <div className="flex items-center gap-1 bg-black/40 border border-yellow-500/30 rounded-full px-3 py-1">
-        <span className="text-yellow-400 text-sm">🪙</span>
-        <span className="text-yellow-300 font-bold text-sm">{player.chips}</span>
-      </div>
-
       {player.bet > 0 && (
-        <ChipStack amount={player.bet} small />
+        <div className="flex items-center gap-1.5">
+          <ChipStack amount={player.bet} size={18} />
+          <span className="text-[13px] num text-[var(--ivory)]">{player.bet}</span>
+        </div>
       )}
     </div>
   );

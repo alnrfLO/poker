@@ -4,189 +4,92 @@ import { useRoom } from "../hooks/useRoom";
 export default function LobbyPage({ onJoin, onBack }) {
   const [name, setName] = useState("");
   const [roomCode, setRoomCode] = useState("");
-  const [mode, setMode] = useState(null);
+  const [mode, setMode] = useState("create");
   const { createRoom, joinRoom, error, loading } = useRoom();
-  
-  async function handleCreate() {
+
+  async function submit(e) {
+    e.preventDefault();
     if (!name.trim()) return;
-    const id = await createRoom(name.trim());
-    if (id) onJoin(id, 0);
+    if (mode === "create") {
+      const id = await createRoom(name.trim());
+      if (id) onJoin(id, 0);
+    } else {
+      if (!roomCode.trim()) return;
+      const code = roomCode.trim().toUpperCase();
+      const result = await joinRoom(code, name.trim());
+      if (result !== false) onJoin(code, result);
+    }
   }
-  
-  async function handleJoin() {
-    if (!name.trim() || !roomCode.trim()) return;
-    const result = await joinRoom(roomCode.trim().toUpperCase(), name.trim());
-    if (result !== false) onJoin(roomCode.trim().toUpperCase(), result);
-  }
-  
+
+  const ready = name.trim() && (mode === "create" || roomCode.trim().length > 0);
+
   return (
-    <div
-    className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden p-6"
-    style={{ background: "radial-gradient(ellipse at top, #1a0a2e 0%, #0d1a0d 40%, #0a0a0a 100%)" }}
-    >
-    <div className="absolute inset-0 pointer-events-none overflow-hidden">
-    <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full opacity-10"
-    style={{ background: "radial-gradient(circle, #7c3aed, transparent)" }} />
-    <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full opacity-10"
-    style={{ background: "radial-gradient(circle, #dc2626, transparent)" }} />
-    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-64 opacity-10"
-    style={{ background: "radial-gradient(ellipse, #14532d, transparent)" }} />
-    <div className="absolute top-1/3 left-0 right-0 h-px opacity-20"
-    style={{ background: "linear-gradient(90deg, transparent, #eab308, transparent)" }} />
-    </div>
-    
-    <div className="flex flex-col items-center gap-6 w-full max-w-xs z-10">
-    
-    <div className="flex flex-col items-center gap-2">
-    <div className="flex gap-4 text-3xl">
-    <span style={{ color: "#7c3aed", textShadow: "0 0 20px #7c3aed80" }}>♠</span>
-    <span style={{ color: "#dc2626", textShadow: "0 0 20px #dc262680" }}>♥</span>
-    <span style={{ color: "#dc2626", textShadow: "0 0 20px #dc262680" }}>♦</span>
-    <span style={{ color: "#7c3aed", textShadow: "0 0 20px #7c3aed80" }}>♣</span>
-    </div>
-    <h1
-    className="font-black tracking-[0.2em] uppercase text-4xl"
-    style={{
-      background: "linear-gradient(135deg, #eab308 0%, #fde68a 40%, #eab308 60%, #92400e 100%)",
-      WebkitBackgroundClip: "text",
-      WebkitTextFillColor: "transparent",
-      filter: "drop-shadow(0 0 20px rgba(234,179,8,0.3))",
-    }}
-    >
-    POKER
-    </h1>
-    </div>
-    
-    {!mode && (
-      <div className="w-full flex flex-col gap-2">
-      <label className="text-white/40 text-xs uppercase tracking-widest">Ton pseudo</label>
-      <input
-      type="text"
-      value={name}
-      onChange={(e) => setName(e.target.value)}
-      placeholder="Entre ton pseudo..."
-      maxLength={12}
-      className="w-full px-4 py-3 rounded-xl text-white placeholder-white/20 outline-none transition-all"
-      style={{
-        background: "rgba(255,255,255,0.05)",
-        border: "1px solid rgba(255,255,255,0.1)",
-      }}
-      onFocus={(e) => e.target.style.borderColor = "rgba(234,179,8,0.5)"}
-      onBlur={(e) => e.target.style.borderColor = "rgba(255,255,255,0.1)"}
-      />
-      </div>
-    )}
-    
-    {!mode && (
-      <div className="flex flex-col gap-3 w-full">
-      <button
-      onClick={() => setMode("create")}
-      disabled={!name.trim()}
-      className="w-full py-4 rounded-2xl font-black text-black text-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-      style={{
-        background: "linear-gradient(135deg, #eab308, #fbbf24)",
-        boxShadow: "0 0 30px rgba(234,179,8,0.3)",
-      }}
-      >
-      ✦ Créer une salle
-      </button>
-      <button
-      onClick={() => setMode("join")}
-      disabled={!name.trim()}
-      className="w-full py-4 rounded-2xl font-black text-white text-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed border"
-      style={{
-        background: "linear-gradient(135deg, rgba(124,58,237,0.2), rgba(124,58,237,0.05))",
-        borderColor: "rgba(124,58,237,0.4)",
-      }}
-      >
-      → Rejoindre une salle
-      </button>
-      </div>
-    )}
-    
-    {mode === "create" && (
-      <div className="flex flex-col gap-4 w-full">
-      <div className="rounded-2xl p-4 border border-yellow-500/20 text-center"
-      style={{ background: "rgba(234,179,8,0.05)" }}>
-      <p className="text-white/50 text-xs uppercase tracking-widest mb-1">Ton pseudo</p>
-      <p className="text-yellow-300 font-black text-xl">{name}</p>
-      </div>
-      <div className="rounded-2xl p-4 border border-white/10 text-center"
-      style={{ background: "rgba(255,255,255,0.03)" }}>
-      <p className="text-white/40 text-sm">
-      Un code unique sera généré — partage-le à tes amis pour qu'ils rejoignent !
-      </p>
-      </div>
-      <button
-      onClick={handleCreate}
-      disabled={loading}
-      className="w-full py-4 rounded-2xl font-black text-black text-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-40"
-      style={{
-        background: "linear-gradient(135deg, #eab308, #fbbf24)",
-        boxShadow: "0 0 30px rgba(234,179,8,0.3)",
-      }}
-      >
-      {loading ? "Création..." : "🃏 Créer la salle"}
-      </button>
-      <button onClick={() => setMode(null)} className="text-white/20 text-sm hover:text-white/40 transition-all text-center">
-      ← Retour
-      </button>
-      </div>
-    )}
-    
-    {mode === "join" && (
-      <div className="flex flex-col gap-4 w-full">
-      <div className="rounded-2xl p-4 border border-yellow-500/20 text-center"
-      style={{ background: "rgba(234,179,8,0.05)" }}>
-      <p className="text-white/50 text-xs uppercase tracking-widest mb-1">Ton pseudo</p>
-      <p className="text-yellow-300 font-black text-xl">{name}</p>
-      </div>
-      <div className="flex flex-col gap-2 w-full">
-      <label className="text-white/40 text-xs uppercase tracking-widest">Code de la salle</label>
-      <input
-      type="text"
-      value={roomCode}
-      onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-      placeholder="Ex: A1B2C3"
-      maxLength={6}
-      className="w-full px-4 py-4 rounded-xl text-white placeholder-white/20 outline-none text-center text-2xl font-black tracking-widest uppercase transition-all"
-      style={{
-        background: "rgba(255,255,255,0.05)",
-        border: "1px solid rgba(255,255,255,0.1)",
-      }}
-      onFocus={(e) => e.target.style.borderColor = "rgba(234,179,8,0.5)"}
-      onBlur={(e) => e.target.style.borderColor = "rgba(255,255,255,0.1)"}
-      />
-      </div>
-      <button
-      onClick={handleJoin}
-      disabled={loading || !roomCode.trim()}
-      className="w-full py-4 rounded-2xl font-black text-black text-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-40"
-      style={{
-        background: "linear-gradient(135deg, #eab308, #fbbf24)",
-        boxShadow: "0 0 30px rgba(234,179,8,0.3)",
-      }}
-      >
-      {loading ? "Connexion..." : "→ Rejoindre"}
-      </button>
-      <button onClick={() => setMode(null)} className="text-white/20 text-sm hover:text-white/40 transition-all text-center">
-      ← Retour
-      </button>
-      </div>
-    )}
-    
-    {error && (
-      <div className="w-full px-4 py-3 rounded-xl border border-red-500/30 text-red-400 text-sm text-center"
-      style={{ background: "rgba(220,38,38,0.1)" }}>
-      {error}
-      </div>
-    )}
-    
-    <button onClick={onBack} className="text-white/15 text-xs hover:text-white/30 transition-all">
-    ← Menu principal
-    </button>
-    </div>
+    <div className="page">
+      <header className="topbar">
+        <span className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          Poker
+        </span>
+        <button className="btn btn-ghost" onClick={onBack}>Retour à l'accueil</button>
+      </header>
+
+      <main className="flex-1 grid place-items-center px-4 py-10">
+        <form onSubmit={submit} className="panel w-full max-w-[420px] p-7 flex flex-col gap-6">
+          <div>
+            <h1 className="font-display text-3xl font-medium">Rejoindre la table</h1>
+            <p className="mt-1 text-[var(--text-2)]">Ouvre une nouvelle salle ou entre le code qu'un ami t'a envoyé.</p>
+          </div>
+
+          <div className="grid grid-cols-2 p-1 rounded-xl bg-[var(--night)] border border-[var(--line)]" role="tablist">
+            {[
+              ["create", "Nouvelle salle"],
+              ["join", "J'ai un code"],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={mode === id}
+                onClick={() => setMode(id)}
+                className="h-10 rounded-lg text-sm font-medium transition-colors"
+                style={{ background: mode === id ? "var(--night-3)" : "transparent", color: mode === id ? "var(--ivory)" : "var(--text-2)" }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div>
+            <label className="label" htmlFor="pseudo">Ton pseudo</label>
+            <input id="pseudo" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Par exemple Rafa" maxLength={12} autoComplete="nickname" />
+          </div>
+
+          {mode === "join" && (
+            <div>
+              <label className="label" htmlFor="code">Code de la salle</label>
+              <input
+                id="code"
+                className="field h-14 font-display num text-2xl tracking-[0.2em] uppercase"
+                value={roomCode}
+                onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
+                placeholder="A1B2C3"
+                maxLength={6}
+                autoComplete="off"
+              />
+            </div>
+          )}
+
+          {error && (
+            <p className="rounded-lg px-4 py-3 text-sm bg-[rgba(184,64,47,0.12)] text-[#e8a294] border border-[rgba(184,64,47,0.35)]" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button className="btn btn-primary w-full" disabled={!ready || loading}>
+            {loading ? (mode === "create" ? "Ouverture de la salle" : "Connexion") : mode === "create" ? "Ouvrir la salle" : "Rejoindre la salle"}
+          </button>
+        </form>
+      </main>
     </div>
   );
 }
-

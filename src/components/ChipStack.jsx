@@ -1,109 +1,73 @@
 import React from "react";
 
-const CHIPS = [
-  { value: 500, color: "#7c3aed", border: "#5b21b6", textColor: "white" },
-  { value: 100, color: "#1a1a2e", border: "#374151", textColor: "white" },
-  { value: 50,  color: "#dc2626", border: "#991b1b", textColor: "white" },
-  { value: 25,  color: "#16a34a", border: "#14532d", textColor: "white" },
-  { value: 10,  color: "#2563eb", border: "#1e3a8a", textColor: "white" },
-  { value: 5,   color: "#ca8a04", border: "#92400e", textColor: "white" },
-  { value: 1,   color: "#e5e7eb", border: "#9ca3af", textColor: "#1a1a2e" },
-];
+export const CHIP_COLORS = {
+  500: { face: "#5a3f6e", edge: "#e9dcc4" },
+  100: { face: "#22262a", edge: "#e9dcc4" },
+  50: { face: "#9b3a2c", edge: "#f1e6cf" },
+  25: { face: "#2f6b4a", edge: "#f1e6cf" },
+  10: { face: "#2d5578", edge: "#f1e6cf" },
+  5: { face: "#a5772f", edge: "#f8efd9" },
+  1: { face: "#e6dcc8", edge: "#8c8270" },
+};
+
+const VALUES = [500, 100, 50, 25, 10, 5, 1];
 
 function decompose(amount) {
-  let remaining = amount;
-  const result = [];
-  for (const chip of CHIPS) {
-    const count = Math.floor(remaining / chip.value);
-    if (count > 0) {
-      result.push({ ...chip, count });
-      remaining -= count * chip.value;
+  let rest = amount;
+  const out = [];
+  for (const v of VALUES) {
+    const n = Math.floor(rest / v);
+    if (n > 0) {
+      out.push({ value: v, count: n });
+      rest -= n * v;
     }
   }
-  return result;
+  return out;
 }
 
-function ChipPile({ chip, size = 36 }) {
-  const MAX_STACK = 5;
-  const stack = Math.min(chip.count, MAX_STACK);
-
+export function Chip({ value, size = 28, label = false }) {
+  const c = CHIP_COLORS[value];
   return (
-    <div className="flex flex-col items-center gap-1">
-      <div style={{ position: "relative", height: size + (stack - 1) * 7, width: size }}>
-        {Array.from({ length: stack }).map((_, i) => (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              bottom: i * 7,
-              left: 0,
-              width: size,
-              height: size,
-              borderRadius: "50%",
-              background: chip.color,
-              border: `3px solid ${chip.border}`,
-              boxShadow: "0 2px 6px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.15)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: chip.textColor,
-              fontSize: size * 0.27,
-              fontWeight: 900,
-            }}
-          >
-            {i === stack - 1 ? chip.value : ""}
-          </div>
-        ))}
-      </div>
-      {chip.count > 1 && (
-        <span className="text-white/50 text-xs font-bold">×{chip.count}</span>
-      )}
-    </div>
+    <span
+      className="inline-grid place-items-center rounded-full num font-semibold"
+      style={{
+        width: size,
+        height: size,
+        background: `repeating-conic-gradient(${c.edge} 0 12deg, ${c.face} 12deg 45deg)`,
+        boxShadow: "0 2px 3px rgba(0,0,0,0.45)",
+      }}
+    >
+      <span
+        className="grid place-items-center rounded-full"
+        style={{
+          width: size * 0.7,
+          height: size * 0.7,
+          background: c.face,
+          boxShadow: `inset 0 0 0 1px ${c.edge}`,
+          color: value === 1 ? "#3a352b" : "#f6efe0",
+          fontSize: size * 0.3,
+        }}
+      >
+        {label ? value : ""}
+      </span>
+    </span>
   );
 }
 
-export default function ChipStack({ amount, label = "", small = false }) {
+export default function ChipStack({ amount, size = 22 }) {
   if (!amount || amount <= 0) return null;
-  const chips = decompose(amount);
-
-  if (small) {
-    return (
-      <div className="flex items-center gap-1 flex-wrap justify-center">
-        {chips.map((chip, i) => (
-          <div key={i} className="flex items-center gap-0.5">
-            <div
-              className="rounded-full flex items-center justify-center font-black"
-              style={{
-                width: 22,
-                height: 22,
-                background: chip.color,
-                border: `2px solid ${chip.border}`,
-                color: chip.textColor,
-                fontSize: 8,
-              }}
-            >
-              {chip.value}
-            </div>
-            {chip.count > 1 && (
-              <span className="text-white/40 text-xs">×{chip.count}</span>
-            )}
-          </div>
-        ))}
-      </div>
-    );
-  }
-
+  const piles = decompose(amount).slice(0, 4);
   return (
-    <div className="flex flex-col items-center gap-3">
-      {label && (
-        <span className="text-white/40 text-xs uppercase tracking-widest">{label}</span>
-      )}
-      <div className="flex items-end gap-3 flex-wrap justify-center">
-        {chips.map((chip, i) => (
-          <ChipPile key={i} chip={chip} size={40} />
-        ))}
-      </div>
-      <span className="text-yellow-300 font-black text-lg">{amount} 🪙</span>
+    <div className="flex items-end gap-1" aria-hidden="true">
+      {piles.map((p) => (
+        <div key={p.value} className="relative" style={{ width: size, height: size + (Math.min(p.count, 4) - 1) * 4 }}>
+          {Array.from({ length: Math.min(p.count, 4) }, (_, i) => (
+            <span key={i} className="absolute left-0" style={{ bottom: i * 4 }}>
+              <Chip value={p.value} size={size} />
+            </span>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,6 +1,28 @@
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/inter";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --night: #15181a;
+  --night-2: #1c2023;
+  --night-3: #252a2e;
+  --line: rgba(239, 231, 214, 0.09);
+  --line-strong: rgba(239, 231, 214, 0.16);
+  --ivory: #efe7d6;
+  --text-2: #b9b2a3;
+  --text-3: #858072;
+  --felt: #1f4c36;
+  --felt-light: #2a6347;
+  --rail: #3b2b1f;
+  --brass: #c8a259;
+  --brass-dark: #a8843f;
+  --suit-red: #b8402f;
+  --good: #6fa77f;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 
 * {
   box-sizing: border-box;
@@ -8,51 +30,291 @@
   padding: 0;
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
-  background-color: #030712;
-  font-family: "Georgia", serif;
+  background: var(--night);
+  color: var(--ivory);
+  font-family: "Inter Variable", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-size: 20px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--felt);
+  box-shadow: inset 0 0 0 3px var(--brass);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-weight: 560;
+  font-size: 15px;
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease),
+    transform 0.1s var(--ease);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+}
+
+.btn-primary {
+  background: var(--brass);
+  color: #1b1408;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #d4b06a;
+}
+
+.btn-secondary {
+  background: var(--night-3);
+  border: 1px solid var(--line-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: rgba(239, 231, 214, 0.3);
+}
+
+.btn-ghost {
+  color: var(--text-2);
+  height: 40px;
+  padding: 0 12px;
+}
+
+.btn-ghost:hover {
+  color: var(--ivory);
+}
+
+.btn-danger {
+  background: transparent;
+  border: 1px solid rgba(184, 64, 47, 0.55);
+  color: #e2907f;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(184, 64, 47, 0.12);
+}
+
+.field {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--night-2);
+  border: 1px solid var(--line-strong);
+  color: var(--ivory);
+  font: inherit;
+  transition: border-color 0.15s var(--ease);
+}
+
+.field::placeholder {
+  color: var(--text-3);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--brass);
+}
+
+.label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 8px;
+}
+
+.panel {
+  background: var(--night-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.felt {
+  position: relative;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at 50% 40%, var(--felt-light) 0%, var(--felt) 62%, #183d2b 100%);
+  box-shadow: 0 0 0 10px var(--rail), 0 0 0 12px var(--brass-dark), 0 24px 48px rgba(0, 0, 0, 0.45);
+}
+
+.felt::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: inherit;
+  border: 1px solid rgba(239, 231, 214, 0.1);
+  pointer-events: none;
+}
+
+.playing-card {
+  display: block;
+  background: #fbf7ee;
+  border-radius: 8px;
+  padding: 3px;
+  object-fit: contain;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.card-back {
+  display: block;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(45deg, rgba(200, 162, 89, 0.22) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, rgba(200, 162, 89, 0.22) 0 2px, transparent 2px 7px),
+    #23402f;
+  box-shadow: inset 0 0 0 3px #fbf7ee, inset 0 0 0 4px rgba(200, 162, 89, 0.5), 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 639px) {
+  .felt-table {
+    border-radius: 56px;
+  }
+}
+
+.card-slot {
+  border-radius: 8px;
+  border: 1px dashed rgba(239, 231, 214, 0.18);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(239, 231, 214, 0.08);
+  color: var(--text-2);
+}
+
+.dealer {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ivory);
+  color: #1b1408;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 6px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.15);
-  outline: none;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--night-3);
 }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #eab308;
-  cursor: pointer;
-  border: 2px solid #000;
-  box-shadow: 0 0 6px rgba(234, 179, 8, 0.6);
-}
-
-input[type="range"]::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #eab308;
-  cursor: pointer;
-  border: 2px solid #000;
+  background: var(--brass);
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #111;
+  width: 8px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #eab308;
-  border-radius: 9999px;
+  background: var(--night-3);
+  border-radius: 8px;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+
+.dealt {
+  animation: deal 0.35s var(--ease) both;
+}
+
+@keyframes turn-pulse {
+  50% {
+    box-shadow: 0 0 0 4px rgba(200, 162, 89, 0.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

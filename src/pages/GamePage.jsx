@@ -1,10 +1,28 @@
 import React, { useState } from "react";
 import Table from "../components/Table";
+import Chat from "../components/Chat";
 import { useGameState } from "../hooks/useGameState";
 import { usePokerLogic } from "../hooks/usePokerLogic";
 import { useRoom } from "../hooks/useRoom";
 import { PHASES, CONFIG } from "../utils/constants";
-import Chat from "../components/Chat";
+
+function CopyCode({ roomId }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(roomId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
+  return (
+    <button className="btn btn-secondary h-10 px-4 text-sm" onClick={copy}>
+      {copied ? "Code copié" : "Copier le code"}
+    </button>
+  );
+}
 
 export default function GamePage({ roomId, playerId, onLeave }) {
   const { gameState, updateState, nextPhase } = useGameState(roomId);
@@ -16,11 +34,7 @@ export default function GamePage({ roomId, playerId, onLeave }) {
   const isWaiting = gameState?.phase === PHASES.WAITING;
   const players = gameState?.players || [];
 
-  async function handleStartGame() {
-    await startGame(roomId, players);
-  }
-
-  async function handleNewRound() {
+  async function handleStart() {
     await startGame(roomId, players);
   }
 
@@ -30,74 +44,59 @@ export default function GamePage({ roomId, playerId, onLeave }) {
         gameState={gameState}
         playerId={playerId}
         onAction={handleAction}
-        onNewRound={handleNewRound}
+        onNewRound={handleStart}
         raiseAmount={raiseAmount}
         onRaiseChange={setRaiseAmount}
+        roomId={roomId}
+        onLeave={onLeave}
       />
 
-      <button
-        onClick={onLeave}
-        className="fixed top-4 right-4 z-40 px-3 py-2 rounded-xl text-white/50 text-xs border border-white/10 hover:text-white hover:border-white/30 transition-all"
-        style={{ background: "rgba(0,0,0,0.5)" }}
-      >
-        ✗ Quitter
-      </button>
-
       {isWaiting && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center backdrop-blur-sm"
-          style={{ background: "rgba(0,0,0,0.8)" }}>
-          <div className="flex flex-col items-center gap-6 p-8 rounded-3xl border border-white/10 max-w-sm w-full mx-4"
-            style={{ background: "linear-gradient(135deg, #0f172a, #1e293b)" }}>
-
-            <h2 className="text-white font-black text-2xl">Salle {roomId}</h2>
-
-            <div className="flex flex-col items-center gap-2 w-full">
-              <p className="text-white/50 text-sm">Partage ce code :</p>
-              <div className="flex items-center gap-2 bg-black/50 rounded-xl px-4 py-3 border border-yellow-500/30 w-full justify-center">
-                <span className="text-yellow-300 font-black text-3xl tracking-widest">{roomId}</span>
-              </div>
+        <div className="fixed inset-0 z-30 grid place-items-center p-4 bg-[rgba(10,12,13,0.78)]" role="dialog" aria-modal="true" aria-labelledby="waiting-title">
+          <div className="panel dealt w-full max-w-md p-7 flex flex-col gap-6">
+            <div>
+              <h2 id="waiting-title" className="font-display text-2xl font-medium">Ta salle est prête</h2>
+              <p className="mt-1 text-[var(--text-2)]">Envoie ce code à tes amis pour qu'ils te rejoignent.</p>
             </div>
 
-            <div className="flex flex-col gap-2 w-full">
-              <p className="text-white/50 text-xs uppercase tracking-widest">Joueurs ({players.length}/4)</p>
-              {players.map((p) => (
-                <div key={p.id} className="flex items-center gap-2 bg-white/5 rounded-xl px-3 py-2">
-                  <span className="text-green-400">●</span>
-                  <span className="text-white font-semibold">{p.name}</span>
-                  {p.isHost && <span className="text-xs text-yellow-400 ml-auto">Hôte</span>}
-                </div>
-              ))}
+            <div className="flex items-center justify-between gap-4 rounded-xl px-5 py-4 bg-[var(--night)] border border-[var(--line)]">
+              <span className="font-display num text-4xl tracking-[0.12em]">{roomId}</span>
+              <CopyCode roomId={roomId} />
             </div>
 
-            {isHost && players.length >= 2 && (
-              <button
-                onClick={handleStartGame}
-                className="w-full py-4 rounded-2xl font-black text-black text-lg transition-all hover:scale-105 active:scale-95 shadow-xl"
-                style={{ background: "linear-gradient(135deg, #eab308, #f59e0b)" }}
-              >
-                🃏 Lancer la partie !
+            <div>
+              <p className="text-sm text-[var(--text-2)] mb-2">
+                Joueurs à table <span className="num">{players.length}/4</span>
+              </p>
+              <ul className="flex flex-col gap-1.5">
+                {players.map((p) => (
+                  <li key={p.id} className="flex items-center gap-3 rounded-lg px-3 h-11 bg-[var(--night-3)]">
+                    <span className="w-2 h-2 rounded-full bg-[var(--good)]" aria-hidden="true" />
+                    <span className="font-medium">{p.name}</span>
+                    {p.id === playerId && <span className="tag">Toi</span>}
+                    {p.isHost && <span className="text-[13px] text-[var(--text-2)] ml-auto">Hôte</span>}
+                  </li>
+                ))}
+                {Array.from({ length: Math.max(0, 2 - players.length) }, (_, i) => (
+                  <li key={`empty-${i}`} className="flex items-center rounded-lg px-3 h-11 border border-dashed border-[var(--line-strong)] text-[var(--text-3)] text-sm">
+                    Place libre
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {isHost ? (
+              <button className="btn btn-primary w-full" disabled={players.length < 2} onClick={handleStart}>
+                {players.length < 2 ? "Il faut au moins 2 joueurs" : "Lancer la partie"}
               </button>
+            ) : (
+              <p className="text-center text-[var(--text-2)]">La partie démarre quand l'hôte la lance</p>
             )}
-
-            {isHost && players.length < 2 && (
-              <p className="text-white/30 text-sm text-center">
-                En attente d'au moins 1 autre joueur...
-              </p>
-            )}
-
-            {!isHost && (
-              <p className="text-white/30 text-sm text-center animate-pulse">
-                En attente que l'hôte lance la partie...
-              </p>
-            )}
-
           </div>
         </div>
       )}
-                            <Chat 
-  roomId={roomId} 
-  playerName={gameState?.players?.find(p => p.id === playerId)?.name || "Joueur"} 
-/>
+
+      <Chat roomId={roomId} playerName={players.find((p) => p.id === playerId)?.name || "Joueur"} />
     </div>
   );
 }

@@ -4,47 +4,16 @@ import Hand from "./Hand";
 
 export default function WinnerModal({ winner, handResult, pot, onNewRound }) {
   if (!winner) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
-      style={{ background: "rgba(0,0,0,0.75)" }}>
-      <div className="flex flex-col items-center gap-5 p-8 rounded-3xl border shadow-2xl max-w-sm w-full mx-4"
-        style={{
-          background: "linear-gradient(135deg, #1a0a00, #2d1500, #1a0a00)",
-          borderColor: "rgba(234,179,8,0.4)"
-        }}>
-
-        <div className="text-7xl animate-bounce">🏆</div>
-
-        <h2 className="text-3xl font-black text-yellow-300 text-center">
-          {winner.name} gagne !
-        </h2>
-
-        {handResult && (
-          <div className="flex flex-col items-center gap-1">
-            <span className="text-white/50 text-xs uppercase tracking-widest">Combinaison</span>
-            <span className="text-yellow-400 font-bold text-lg">
-              {HAND_NAMES[handResult.rank]}
-            </span>
-          </div>
-        )}
-
-        {winner.hand?.length > 0 && (
-          <Hand cards={winner.hand} hidden={false} small={false} />
-        )}
-
-        <div className="flex items-center gap-2 bg-black/40 rounded-full px-5 py-2 border border-yellow-500/30">
-          <span className="text-2xl">🪙</span>
-          <span className="text-yellow-300 font-black text-2xl">+{pot}</span>
+    <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-[rgba(10,12,13,0.72)]" role="dialog" aria-modal="true" aria-labelledby="winner-title">
+      <div className="panel dealt w-full max-w-sm p-7 flex flex-col items-center gap-5 text-center">
+        <div>
+          <h2 id="winner-title" className="font-display text-3xl font-medium">{winner.name} remporte le pot</h2>
+          {handResult && <p className="mt-1 text-[var(--text-2)]">{HAND_NAMES[handResult.rank]}</p>}
         </div>
-
-        <button
-          onClick={onNewRound}
-          className="w-full py-4 rounded-2xl font-black text-black text-lg transition-all duration-200 hover:scale-105 active:scale-95 shadow-xl"
-          style={{ background: "linear-gradient(135deg, #eab308, #f59e0b)" }}
-        >
-          🃏 Nouvelle manche
-        </button>
+        {winner.hand?.length > 0 && <Hand cards={winner.hand} size="lg" />}
+        <p className="font-display text-4xl num text-[var(--brass)]">+{pot}</p>
+        <button className="btn btn-primary w-full" onClick={onNewRound}>Distribuer la manche suivante</button>
       </div>
     </div>
   );

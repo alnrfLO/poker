@@ -2,22 +2,47 @@ import React from "react";
 import Board from "./Board";
 import Pot from "./Pot";
 import PlayerList from "./PlayerList";
+import Player from "./Player";
+import Hand from "./Hand";
 import ActionBar from "./ActionBar";
 import WinnerModal from "./WinnerModal";
 import { PHASES } from "../utils/constants";
 
-export default function Table({
-  gameState,
-  playerId,
-  onAction,
-  onNewRound,
-}) {
-  if (!gameState) return (
-    <div className="min-h-screen flex items-center justify-center"
-      style={{ background: "linear-gradient(135deg, #030712, #052e16, #030712)" }}>
-      <div className="text-white text-xl animate-pulse">Chargement...</div>
-    </div>
+const STEPS = [
+  { id: PHASES.PREFLOP, label: "Preflop" },
+  { id: PHASES.FLOP, label: "Flop" },
+  { id: PHASES.TURN, label: "Turn" },
+  { id: PHASES.RIVER, label: "River" },
+  { id: PHASES.SHOWDOWN, label: "Abattage" },
+];
+
+function Steps({ phase }) {
+  const current = STEPS.findIndex((s) => s.id === phase);
+  return (
+    <ol className="flex items-center gap-1 text-[13px]" aria-label="Étape de la manche">
+      {STEPS.map((s, i) => (
+        <li
+          key={s.id}
+          className="px-2.5 h-7 grid place-items-center rounded-md"
+          style={{
+            background: i === current ? "var(--night-3)" : "transparent",
+            color: i === current ? "var(--ivory)" : i < current ? "var(--text-2)" : "var(--text-3)",
+          }}
+          aria-current={i === current ? "step" : undefined}
+        >
+          {s.label}
+        </li>
+      ))}
+    </ol>
   );
+}
+
+export default function Table({ gameState, playerId, onAction, onNewRound, roomId, onLeave }) {
+  if (!gameState) {
+    return (
+      <div className="page items-center justify-center text-[var(--text-2)]">Connexion à la salle</div>
+    );
+  }
 
   const {
     players = [],
@@ -31,82 +56,66 @@ export default function Table({
     winnerHandResult,
   } = gameState;
 
-  const humanPlayer = players.find((p) => p.id === playerId);
+  const me = players.find((p) => p.id === playerId);
+  const meIndex = players.findIndex((p) => p.id === playerId);
   const isShowdown = phase === PHASES.SHOWDOWN;
   const isWaiting = phase === PHASES.WAITING;
   const isMyTurn = players[currentPlayerIndex]?.id === playerId;
-
-  const phaseLabel = {
-    waiting: "En attente",
-    preflop: "Preflop",
-    flop: "Flop",
-    turn: "Turn",
-    river: "River",
-    showdown: "Showdown",
-  }[phase] || phase;
+  const turnName = players[currentPlayerIndex]?.name;
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-between p-4 gap-4"
-      style={{ background: "linear-gradient(135deg, #030712 0%, #052e16 50%, #030712 100%)" }}>
-
-      <div className="w-full max-w-2xl flex justify-between items-center pt-2">
-        <h1 className="text-white font-black text-xl tracking-widest">♠ POKER</h1>
-        <div className="text-white/60 text-sm px-3 py-1 rounded-full border border-white/10"
-          style={{ background: "rgba(0,0,0,0.4)" }}>
-          {phaseLabel}
+    <div className="page">
+      <header className="topbar">
+        <div className="flex items-center gap-4">
+          <span className="brand">
+            <span className="brand-mark" aria-hidden="true" />
+            Poker
+          </span>
+          {roomId && <span className="text-sm text-[var(--text-2)] hidden sm:inline">Salle <span className="num text-[var(--ivory)]">{roomId}</span></span>}
         </div>
-      </div>
+        <div className="hidden md:block">{!isWaiting && <Steps phase={phase} />}</div>
+        <button className="btn btn-ghost" onClick={onLeave}>Quitter la salle</button>
+      </header>
 
-      {!isWaiting && !winner && (
-        <div className={`text-sm px-4 py-2 rounded-full border ${
-          isMyTurn
-            ? "text-yellow-300 border-yellow-500/50 bg-yellow-500/10"
-            : "text-white/50 border-white/10 bg-black/30"
-        }`}>
-          {isMyTurn ? "🎯 C'est ton tour !" : `⏳ Tour de ${players[currentPlayerIndex]?.name}...`}
-        </div>
-      )}
+      <main className="flex-1 flex flex-col items-center justify-between gap-6 px-4 py-6 sm:py-8">
+        <PlayerList
+          players={players}
+          currentPlayerIndex={currentPlayerIndex}
+          dealerIndex={dealerIndex}
+          showAllCards={isShowdown}
+          localPlayerId={playerId}
+        />
 
-      <PlayerList
-        players={players}
-        currentPlayerIndex={currentPlayerIndex}
-        dealerIndex={dealerIndex}
-        showAllCards={isShowdown} 
-        localPlayerId={playerId}
-      />
-
-      {!isWaiting && (
-        <div className="flex flex-col items-center gap-4 w-full">
-          <div className="w-full max-w-lg rounded-3xl p-6 flex flex-col items-center gap-4 border border-white/5"
-            style={{ background: "radial-gradient(ellipse at center, #14532d 0%, #052e16 70%)" }}>
-            <Board cards={communityCards} />
-            <Pot amount={pot} />
-          </div>
-        </div>
-      )}
-
-      {!isWaiting && !winner && humanPlayer && (
-        <div className="flex flex-col items-center gap-3 w-full max-w-sm pb-4">
-          <ActionBar
-            player={humanPlayer}
-            currentBet={currentBet}
-            onAction={onAction}
-            disabled={!isMyTurn}
-          />
-          {!isMyTurn && (
-            <p className="text-white/30 text-xs text-center">
-              Attends que ce soit ton tour...
+        <section className="felt felt-table w-full max-w-[760px] px-4 py-9 sm:px-14 sm:py-14 flex flex-col items-center gap-5" aria-label="Table">
+          <Board cards={communityCards} />
+          <Pot amount={pot} />
+          {!isWaiting && !winner && (
+            <p className="text-sm text-[#d9e6dc]" aria-live="polite">
+              {isMyTurn ? "À toi de jouer" : `${turnName} réfléchit`}
             </p>
           )}
-        </div>
-      )}
+        </section>
 
-      <WinnerModal
-        winner={winner}
-        handResult={winnerHandResult}
-        pot={pot}
-        onNewRound={onNewRound}
-      />
+        {me && (
+          <div className="w-full max-w-[760px] flex flex-col sm:flex-row items-center sm:items-end justify-between gap-5">
+            <div className="flex items-end gap-4">
+              <Hand cards={me.hand} hidden={false} size="lg" />
+              <Player
+                player={me}
+                isCurrentPlayer={meIndex === currentPlayerIndex && !isWaiting && !winner}
+                isDealer={meIndex === dealerIndex}
+                localPlayerId={playerId}
+                compact
+              />
+            </div>
+            {!isWaiting && !winner && (
+              <ActionBar player={me} currentBet={currentBet} onAction={onAction} disabled={!isMyTurn} />
+            )}
+          </div>
+        )}
+      </main>
+
+      <WinnerModal winner={winner} handResult={winnerHandResult} pot={pot} onNewRound={onNewRound} />
     </div>
   );
 }
