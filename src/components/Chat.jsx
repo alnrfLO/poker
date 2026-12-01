@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useChat } from "../hooks/useChat";
 
 const QUICK = ["Bien joué", "Je suis", "Bluff", "GG"];
@@ -12,13 +12,8 @@ export default function Chat({ roomId, playerName }) {
   const { messages, sendMessage, bottomRef } = useChat(roomId);
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);
-  const [unread, setUnread] = useState(0);
-  const prev = useRef(0);
-
-  useEffect(() => {
-    if (!open && messages.length > prev.current) setUnread((u) => u + messages.length - prev.current);
-    prev.current = messages.length;
-  }, [messages, open]);
+  const [seen, setSeen] = useState(0);
+  const unread = open ? 0 : Math.max(0, messages.length - seen);
 
   async function send(text) {
     if (!text.trim()) return;
@@ -32,11 +27,11 @@ export default function Chat({ roomId, playerName }) {
       aria-expanded={open}
       onClick={() => {
         setOpen((o) => !o);
-        setUnread(0);
+        setSeen(messages.length);
       }}
     >
       Discussion
-      {unread > 0 && !open && (
+      {unread > 0 && (
         <span className="grid place-items-center min-w-5 h-5 px-1 rounded-full bg-[var(--brass)] text-[#1b1408] text-xs font-semibold num">{unread}</span>
       )}
     </button>
@@ -50,7 +45,15 @@ export default function Chat({ roomId, playerName }) {
     <aside className="panel fixed top-[76px] right-4 z-40 w-[min(340px,calc(100vw-40px))] h-[440px] flex flex-col overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.5)]" aria-label="Discussion de la salle">
       <header className="flex items-center justify-between px-4 h-12 border-b border-[var(--line)]">
         <p className="font-medium">Discussion</p>
-        <button className="btn btn-ghost h-8 px-2 text-sm" onClick={() => setOpen(false)}>Fermer</button>
+        <button
+          className="btn btn-ghost h-8 px-2 text-sm"
+          onClick={() => {
+            setOpen(false);
+            setSeen(messages.length);
+          }}
+        >
+          Fermer
+        </button>
       </header>
       <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3">
         {messages.length === 0 && <p className="m-auto text-sm text-[var(--text-3)]">Aucun message. Lance la discussion.</p>}

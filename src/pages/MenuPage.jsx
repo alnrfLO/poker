@@ -52,13 +52,13 @@ export default function MenuPage({ onPlay, onRules, onSuits }) {
 
         <section aria-hidden="true" className="felt aspect-[1.6/1] w-full max-w-[680px] justify-self-center grid place-items-center">
           <div className="flex flex-col items-center gap-6">
-            <div className="flex gap-2 sm:gap-3">
+            <div className="flex gap-[clamp(4px,0.8vw,12px)]">
               {FLUSH.map((c, i) => (
                 <img
                   key={c.r}
                   src={`/cards/${c.r}_of_${c.s}.png`}
                   alt=""
-                  className="playing-card dealt w-[52px] h-[74px] sm:w-[78px] sm:h-[110px]"
+                  className="playing-card dealt w-[clamp(40px,5.6vw,78px)] aspect-[78/110] h-auto"
                   style={{ animationDelay: `${120 + i * 90}ms` }}
                 />
               ))}
