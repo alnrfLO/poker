@@ -1,10 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Table from "../components/Table";
 import Chat from "../components/Chat";
 import { useGameState } from "../hooks/useGameState";
-import { usePokerLogic } from "../hooks/usePokerLogic";
-import { useRoom } from "../hooks/useRoom";
 import { PHASES, CONFIG } from "../utils/constants";
+import { startHand, applyAction } from "../utils/engine";
 
 function CopyCode({ roomId }) {
   const [copied, setCopied] = useState(false);
@@ -25,21 +24,27 @@ function CopyCode({ roomId }) {
 }
 
 export default function GamePage({ roomId, playerId, onLeave }) {
-  const { gameState, updateState, nextPhase } = useGameState(roomId);
-  const { handleAction } = usePokerLogic({ roomId, gameState, updateState, nextPhase, playerId });
-  const { startGame } = useRoom();
-  const [raiseAmount, setRaiseAmount] = useState(CONFIG.BIG_BLIND * 2);
+  const { gameState, transact } = useGameState(roomId);
 
   const isHost = gameState?.players?.[0]?.id === playerId;
+
+  function handleAction(action, raiseBy = 0) {
+    return transact((room) => applyAction(room, playerId, action, raiseBy));
+  }
+
+  function handleNextRound() {
+    return transact((room) => {
+      const list = room.players || [];
+      if (room.phase === PHASES.SHOWDOWN) return startHand(list, ((room.dealerIndex ?? 0) + 1) % list.length);
+      if (room.phase === PHASES.FINISHED) return startHand(list.map((p) => ({ ...p, chips: CONFIG.STARTING_CHIPS })), 0);
+      return null;
+    });
+  }
   const isWaiting = gameState?.phase === PHASES.WAITING;
   const players = gameState?.players || [];
 
-  async function handleStart() {
-    await startGame(roomId, players, 0);
-  }
-
-  async function handleNextRound() {
-    await startGame(roomId, players, ((gameState?.dealerIndex ?? 0) + 1) % Math.max(players.length, 1));
+  function handleStart() {
+    return transact((room) => (room.phase === PHASES.WAITING && (room.players || []).length >= 2 ? startHand(room.players, 0) : null));
   }
 
   return (
@@ -49,8 +54,6 @@ export default function GamePage({ roomId, playerId, onLeave }) {
         playerId={playerId}
         onAction={handleAction}
         onNewRound={handleNextRound}
-        raiseAmount={raiseAmount}
-        onRaiseChange={setRaiseAmount}
         roomId={roomId}
         onLeave={onLeave}
         headerAction={<Chat roomId={roomId} playerName={players.find((p) => p.id === playerId)?.name || "Joueur"} />}

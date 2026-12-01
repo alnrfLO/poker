@@ -1,127 +1,81 @@
 import { RANK_VALUES, HAND_RANKS } from "./constants";
 
-function getValues(cards) {
-    return cards.map((c) => RANK_VALUES[c.rank]).sort((a, b) => b - a);
+function straightHigh(values) {
+  const unique = [...new Set(values)].sort((a, b) => b - a);
+  if (unique.length !== 5) return 0;
+  if (unique[0] - unique[4] === 4) return unique[0];
+  if (unique.join(",") === "14,5,4,3,2") return 5;
+  return 0;
 }
 
-function getSuits(cards) {
-    return cards.map((c) => c.suit);
+function scoreFive(cards) {
+  const values = cards.map((c) => RANK_VALUES[c.rank]).sort((a, b) => b - a);
+  const flush = cards.every((c) => c.suit === cards[0].suit);
+  const high = straightHigh(values);
+  const counts = {};
+  for (const v of values) counts[v] = (counts[v] || 0) + 1;
+  const groups = Object.entries(counts)
+    .map(([v, n]) => [Number(v), n])
+    .sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+  const ordered = groups.map(([v]) => v);
+  const shape = groups.map(([, n]) => n).join("");
+
+  if (flush && high === 14) return [HAND_RANKS.ROYAL_FLUSH, 14];
+  if (flush && high) return [HAND_RANKS.STRAIGHT_FLUSH, high];
+  if (shape === "41") return [HAND_RANKS.FOUR_OF_A_KIND, ...ordered];
+  if (shape === "32") return [HAND_RANKS.FULL_HOUSE, ...ordered];
+  if (flush) return [HAND_RANKS.FLUSH, ...values];
+  if (high) return [HAND_RANKS.STRAIGHT, high];
+  if (shape === "311") return [HAND_RANKS.THREE_OF_A_KIND, ...ordered];
+  if (shape === "221") return [HAND_RANKS.TWO_PAIR, ...ordered];
+  if (shape === "2111") return [HAND_RANKS.ONE_PAIR, ...ordered];
+  return [HAND_RANKS.HIGH_CARD, ...values];
 }
 
-function groupBy(values) {
-    const groups = {};
-    for (const v of values) {
-        groups[v] = (groups[v] || 0) + 1;
-    }
-    return groups;
+export function compareScores(a, b) {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
 }
 
-function isFlush(cards) {
-    const suits = getSuits(cards);
-    return suits.every((s) => s === suits[0]);
+function combinations(cards, size) {
+  if (size === 0) return [[]];
+  if (cards.length < size) return [];
+  const [first, ...rest] = cards;
+  return [
+    ...combinations(rest, size - 1).map((c) => [first, ...c]),
+    ...combinations(rest, size),
+  ];
 }
 
-function isStraight(values) {
-    const unique = [...new Set(values)].sort((a, b) => b - a);
-    if (unique.length < 5) return false;
-    for (let i = 0; i <= unique.length - 5; i++) {
-        if (unique[i] - unique[i + 4] === 4) return true;
+export function evaluateHand(holeCards = [], communityCards = []) {
+  const all = [...holeCards, ...communityCards];
+  let best = null;
+  let bestCards = null;
+  for (const five of combinations(all, Math.min(5, all.length))) {
+    const score = scoreFive(five);
+    if (!best || compareScores(score, best) > 0) {
+      best = score;
+      bestCards = five;
     }
-    if (
-        unique.includes(14) &&
-        unique.includes(2) &&
-        unique.includes(3) &&
-        unique.includes(4) &&
-        unique.includes(5)
-    )
-    return true;
-    return false;
+  }
+  return { rank: best[0], score: best, cards: bestCards };
 }
 
-function getStraightHigh(values) {
-    const unique = [...new Set(values)].sort((a, b) => b - a);
-    for (let i = 0; i <= unique.length - 5; i++) {
-        if (unique[i] - unique[i + 4] === 4) return unique[i];
+export function findWinners(players, communityCards) {
+  let best = null;
+  let winners = [];
+  for (const player of players) {
+    const result = evaluateHand(player.hand, communityCards);
+    const cmp = best ? compareScores(result.score, best.score) : 1;
+    if (cmp > 0) {
+      best = result;
+      winners = [player];
+    } else if (cmp === 0) {
+      winners.push(player);
     }
-    if (
-        unique.includes(14) &&
-        unique.includes(2) &&
-        unique.includes(3) &&
-        unique.includes(4) &&
-        unique.includes(5)
-    )
-    return 5;
-    return 0;
+  }
+  return { winners, handResult: best };
 }
-
-export function evaluateHand(holeCards, communityCards) {
-    const all = [...holeCards, ...communityCards];
-    const values = getValues(all);
-    const groups = groupBy(values);
-    const counts = Object.values(groups).sort((a, b) => b - a);
-    const flush = isFlush(all.length === 5 ? all : getBestFlush(all));
-    const straight = isStraight(values);
-    const straightHigh = getStraightHigh(values);
-    
-    const pairs = Object.entries(groups).filter(([, c]) => c === 2).map(([v]) => Number(v)).sort((a, b) => b - a);
-    const threes = Object.entries(groups).filter(([, c]) => c === 3).map(([v]) => Number(v));
-    const fours = Object.entries(groups).filter(([, c]) => c === 4).map(([v]) => Number(v));
-    
-    if (flush && straight && straightHigh === 14) {
-        return { rank: HAND_RANKS.ROYAL_FLUSH, score: 9000 };
-    }
-    if (flush && straight) {
-        return { rank: HAND_RANKS.STRAIGHT_FLUSH, score: 8000 + straightHigh };
-    }
-    if (counts[0] === 4) {
-        return { rank: HAND_RANKS.FOUR_OF_A_KIND, score: 7000 + fours[0] * 10 };
-    }
-    if (counts[0] === 3 && counts[1] === 2) {
-        return { rank: HAND_RANKS.FULL_HOUSE, score: 6000 + threes[0] * 10 + pairs[0] };
-    }
-    if (flush) {
-        return { rank: HAND_RANKS.FLUSH, score: 5000 + values[0] };
-    }
-    if (straight) {
-        return { rank: HAND_RANKS.STRAIGHT, score: 4000 + straightHigh };
-    }
-    if (counts[0] === 3) {
-        return { rank: HAND_RANKS.THREE_OF_A_KIND, score: 3000 + threes[0] * 10 };
-    }
-    if (counts[0] === 2 && counts[1] === 2) {
-        return { rank: HAND_RANKS.TWO_PAIR, score: 2000 + pairs[0] * 10 + pairs[1] };
-    }
-    if (counts[0] === 2) {
-        return { rank: HAND_RANKS.ONE_PAIR, score: 1000 + pairs[0] * 10 };
-    }
-    return { rank: HAND_RANKS.HIGH_CARD, score: values[0] };
-}
-
-function getBestFlush(cards) {
-    const suitGroups = {};
-    for (const card of cards) {
-        if (!suitGroups[card.suit]) suitGroups[card.suit] = [];
-        suitGroups[card.suit].push(card);
-    }
-    for (const suit in suitGroups) {
-        if (suitGroups[suit].length >= 5) return suitGroups[suit];
-    }
-    return cards.slice(0, 5);
-}
-
-export function findWinner(players, communityCards) {
-    let best = null;
-    let winner = null;
-    
-    for (const player of players) {
-        if (player.status === "folded") continue;
-        const result = evaluateHand(player.hand, communityCards);
-        if (!best || result.score > best.score) {
-            best = result;
-            winner = player;
-        }
-    }
-    
-    return { winner, handResult: best };
-}
-

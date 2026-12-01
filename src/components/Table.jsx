@@ -1,4 +1,3 @@
-import React from "react";
 import Board from "./Board";
 import Pot from "./Pot";
 import PlayerList from "./PlayerList";
@@ -53,12 +52,13 @@ export default function Table({ gameState, playerId, onAction, onNewRound, roomI
     dealerIndex,
     currentBet = 0,
     winner,
-    winnerHandResult,
+    result,
   } = gameState;
 
   const me = players.find((p) => p.id === playerId);
   const meIndex = players.findIndex((p) => p.id === playerId);
   const isShowdown = phase === PHASES.SHOWDOWN;
+  const isOver = isShowdown || phase === PHASES.FINISHED;
   const isWaiting = phase === PHASES.WAITING;
   const isMyTurn = players[currentPlayerIndex]?.id === playerId;
   const turnName = players[currentPlayerIndex]?.name;
@@ -85,14 +85,14 @@ export default function Table({ gameState, playerId, onAction, onNewRound, roomI
           players={players}
           currentPlayerIndex={currentPlayerIndex}
           dealerIndex={dealerIndex}
-          showAllCards={isShowdown && !winner?.byFold}
+          showAllCards={isShowdown && !result?.byFold}
           localPlayerId={playerId}
         />
 
         <section className="felt felt-table w-full max-w-[760px] px-4 py-9 sm:px-14 sm:py-14 flex flex-col items-center gap-5" aria-label="Table">
           <Board cards={communityCards} />
           <Pot amount={pot} />
-          {!isWaiting && !winner && (
+          {!isWaiting && !isOver && (
             <p className="text-sm text-[#d9e6dc]" aria-live="polite">
               {isMyTurn ? "À toi de jouer" : `${turnName} réfléchit`}
             </p>
@@ -102,23 +102,23 @@ export default function Table({ gameState, playerId, onAction, onNewRound, roomI
         {me && (
           <div className="w-full max-w-[760px] flex flex-col sm:flex-row items-center sm:items-end justify-between gap-5">
             <div className="flex items-end gap-4">
-              <Hand cards={me.hand} hidden={false} size="lg" />
+              <Hand cards={me.hand || []} hidden={false} size="lg" />
               <Player
                 player={me}
-                isCurrentPlayer={meIndex === currentPlayerIndex && !isWaiting && !winner}
+                isCurrentPlayer={meIndex === currentPlayerIndex && !isWaiting && !isOver}
                 isDealer={meIndex === dealerIndex}
                 localPlayerId={playerId}
                 compact
               />
             </div>
-            {!isWaiting && !winner && (
+            {!isWaiting && !isOver && (
               <ActionBar player={me} currentBet={currentBet} onAction={onAction} disabled={!isMyTurn} />
             )}
           </div>
         )}
       </main>
 
-      <WinnerModal winner={winner} handResult={winnerHandResult} pot={pot} onNewRound={onNewRound} />
+      {isOver && <WinnerModal phase={phase} winner={winner} result={result} onNewRound={onNewRound} />}
     </div>
   );
 }

@@ -1,6 +1,5 @@
-import React from "react";
 
-export const CHIP_COLORS = {
+const CHIP_COLORS = {
   500: { face: "#5a3f6e", edge: "#e9dcc4" },
   100: { face: "#22262a", edge: "#e9dcc4" },
   50: { face: "#9b3a2c", edge: "#f1e6cf" },

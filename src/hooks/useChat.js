@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { db } from "../firebase";
-import { ref, push, onValue, serverTimestamp } from "firebase/database";
+import { ref, push, onValue } from "firebase/database";
 
 export function useChat(roomId) {
   const [messages, setMessages] = useState([]);

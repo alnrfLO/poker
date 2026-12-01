@@ -1,4 +1,3 @@
-import React from "react";
 import Hand from "./Hand";
 import ChipStack from "./ChipStack";
 import { PLAYER_STATUS } from "../utils/constants";
@@ -6,16 +5,17 @@ import { PLAYER_STATUS } from "../utils/constants";
 export default function Player({ player, isCurrentPlayer, isDealer, showCards = false, localPlayerId, compact = false }) {
   const isFolded = player.status === PLAYER_STATUS.FOLDED;
   const isAllIn = player.status === PLAYER_STATUS.ALL_IN;
+  const isOut = player.status === PLAYER_STATUS.OUT;
   const isMe = player.id === localPlayerId;
 
   return (
     <div
-      className={`flex flex-col items-center gap-2 transition-opacity duration-200 ${isFolded ? "opacity-45" : ""}`}
+      className={`flex flex-col items-center gap-2 transition-opacity duration-200 ${isFolded || isOut ? "opacity-45" : ""}`}
       aria-current={isCurrentPlayer ? "true" : undefined}
     >
       {!compact && (
         <div className={showCards ? "" : "hidden sm:block"}>
-          <Hand cards={player.hand} hidden={!showCards} small />
+          <Hand cards={player.hand || []} hidden={!showCards} small />
         </div>
       )}
       <div
@@ -37,7 +37,7 @@ export default function Player({ player, isCurrentPlayer, isDealer, showCards = 
             {isDealer && <span className="dealer" title="Donneur">D</span>}
           </p>
           <p className="text-[13px] text-[var(--text-2)] num leading-tight">
-            {isFolded ? "Couché" : isAllIn ? "Tapis" : `${player.chips} jetons`}
+            {isOut ? "Éliminé" : isFolded ? "Couché" : isAllIn ? "Tapis" : `${player.chips} jetons`}
           </p>
         </div>
       </div>

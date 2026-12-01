@@ -1,4 +1,3 @@
-import React from "react";
 
 const FLUSH = [
   { r: "10", s: "spades" },

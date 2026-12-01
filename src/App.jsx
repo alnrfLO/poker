@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import MenuPage from "./pages/MenuPage";
 import RulesPage from "./pages/RulesPage";
 import SuitsPage from "./pages/SuitsPage";

@@ -1,4 +1,3 @@
-import React from "react";
 import { CONFIG } from "../utils/constants";
 
 export default function RaiseSlider({ player, currentBet, value, onChange }) {

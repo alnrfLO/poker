@@ -5,6 +5,7 @@ export const PHASES = {
   TURN: "turn",
   RIVER: "river",
   SHOWDOWN: "showdown",
+  FINISHED: "finished",
 };
 
 export const ACTIONS = {
@@ -20,6 +21,7 @@ export const PLAYER_STATUS = {
   FOLDED: "folded",
   ALL_IN: "all_in",
   WAITING: "waiting",
+  OUT: "out",
 };
 
 export const SUITS = ["♠", "♥", "♦", "♣"];

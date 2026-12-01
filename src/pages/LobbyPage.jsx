@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useRoom } from "../hooks/useRoom";
 
 export default function LobbyPage({ onJoin, onBack }) {

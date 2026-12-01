@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ACTIONS, PLAYER_STATUS } from "../utils/constants";
 import { Chip } from "./ChipStack";
 

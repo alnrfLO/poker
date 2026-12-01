@@ -1,4 +1,3 @@
-import React from "react";
 import ChipStack from "./ChipStack";
 
 export default function Pot({ amount }) {

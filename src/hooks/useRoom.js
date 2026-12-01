@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { db } from "../firebase";
-import { ref, set, get, onValue, update } from "firebase/database";
+import { ref, set, get, update } from "firebase/database";
 import { PHASES, PLAYER_STATUS, CONFIG } from "../utils/constants";
-import { createDeck, shuffleDeck, dealCards } from "../utils/deck";
 
 function generateRoomId() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -55,7 +54,7 @@ export function useRoom() {
       setPlayerName(name);
       setLoading(false);
       return id;
-    } catch (e) {
+    } catch {
       setError("Erreur lors de la création de la salle.");
       setLoading(false);
     }
@@ -75,6 +74,12 @@ async function joinRoom(id, name) {
     const room = snapshot.val();
     const players = room.players || [];
 
+    if (room.phase && room.phase !== PHASES.WAITING) {
+      setError("La partie a déjà commencé dans cette salle.");
+      setLoading(false);
+      return false;
+    }
+
     if (players.length >= 4) {
       setError("La salle est pleine (max 4 joueurs).");
       setLoading(false);
@@ -92,53 +97,15 @@ async function joinRoom(id, name) {
     setPlayerName(name);
     setLoading(false);
     return pId; 
-  } catch (e) {
+  } catch {
     setError("Erreur lors de la connexion à la salle.");
     setLoading(false);
     return false;
   }
 }
-  async function startGame(id, players, dealer = 0) {
-    let deck = shuffleDeck(createDeck());
-    let remaining = deck;
-
-    const updatedPlayers = players.map((p) => {
-      const { cards, remainingDeck } = dealCards(remaining, 2);
-      remaining = remainingDeck;
-      return {
-        ...p,
-        hand: cards,
-        bet: 0,
-        status: PLAYER_STATUS.ACTIVE,
-      };
-    });
-
-    const n = updatedPlayers.length;
-    const smallIdx = (dealer + 1) % n;
-    const bigIdx = (dealer + 2) % n;
-    updatedPlayers[smallIdx].chips -= CONFIG.SMALL_BLIND;
-    updatedPlayers[smallIdx].bet = CONFIG.SMALL_BLIND;
-    updatedPlayers[bigIdx].chips -= CONFIG.BIG_BLIND;
-    updatedPlayers[bigIdx].bet = CONFIG.BIG_BLIND;
-
-    const firstToAct = (dealer + 3) % n;
-
-    await update(ref(db, `rooms/${id}`), {
-      phase: PHASES.PREFLOP,
-      players: updatedPlayers,
-      communityCards: [],
-      pot: CONFIG.SMALL_BLIND + CONFIG.BIG_BLIND,
-      currentPlayerIndex: firstToAct,
-      currentBet: CONFIG.BIG_BLIND,
-      dealerIndex: dealer % n,
-      winner: null,
-      deck: remaining,
-    });
-  }
-
   return {
     roomId, playerId, playerName,
     error, loading,
-    createRoom, joinRoom, startGame,
+    createRoom, joinRoom,
   };
 }
