@@ -35,7 +35,11 @@ export default function GamePage({ roomId, playerId, onLeave }) {
   const players = gameState?.players || [];
 
   async function handleStart() {
-    await startGame(roomId, players);
+    await startGame(roomId, players, 0);
+  }
+
+  async function handleNextRound() {
+    await startGame(roomId, players, ((gameState?.dealerIndex ?? 0) + 1) % Math.max(players.length, 1));
   }
 
   return (
@@ -44,11 +48,12 @@ export default function GamePage({ roomId, playerId, onLeave }) {
         gameState={gameState}
         playerId={playerId}
         onAction={handleAction}
-        onNewRound={handleStart}
+        onNewRound={handleNextRound}
         raiseAmount={raiseAmount}
         onRaiseChange={setRaiseAmount}
         roomId={roomId}
         onLeave={onLeave}
+        headerAction={<Chat roomId={roomId} playerName={players.find((p) => p.id === playerId)?.name || "Joueur"} />}
       />
 
       {isWaiting && (
@@ -96,7 +101,6 @@ export default function GamePage({ roomId, playerId, onLeave }) {
         </div>
       )}
 
-      <Chat roomId={roomId} playerName={players.find((p) => p.id === playerId)?.name || "Joueur"} />
     </div>
   );
 }

@@ -98,7 +98,7 @@ async function joinRoom(id, name) {
     return false;
   }
 }
-  async function startGame(id, players) {
+  async function startGame(id, players, dealer = 0) {
     let deck = shuffleDeck(createDeck());
     let remaining = deck;
 
@@ -113,14 +113,15 @@ async function joinRoom(id, name) {
       };
     });
 
-    const smallIdx = 1 % updatedPlayers.length;
-    const bigIdx = 2 % updatedPlayers.length;
+    const n = updatedPlayers.length;
+    const smallIdx = (dealer + 1) % n;
+    const bigIdx = (dealer + 2) % n;
     updatedPlayers[smallIdx].chips -= CONFIG.SMALL_BLIND;
     updatedPlayers[smallIdx].bet = CONFIG.SMALL_BLIND;
     updatedPlayers[bigIdx].chips -= CONFIG.BIG_BLIND;
     updatedPlayers[bigIdx].bet = CONFIG.BIG_BLIND;
 
-    const firstToAct = 3 % updatedPlayers.length;
+    const firstToAct = (dealer + 3) % n;
 
     await update(ref(db, `rooms/${id}`), {
       phase: PHASES.PREFLOP,
@@ -129,7 +130,7 @@ async function joinRoom(id, name) {
       pot: CONFIG.SMALL_BLIND + CONFIG.BIG_BLIND,
       currentPlayerIndex: firstToAct,
       currentBet: CONFIG.BIG_BLIND,
-      dealerIndex: 0,
+      dealerIndex: dealer % n,
       winner: null,
       deck: remaining,
     });

@@ -26,25 +26,28 @@ export default function Chat({ roomId, playerName }) {
     setInput("");
   }
 
-  if (!open) {
-    return (
-      <button
-        className="btn btn-secondary fixed bottom-5 right-5 z-40 h-11 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
-        onClick={() => {
-          setOpen(true);
-          setUnread(0);
-        }}
-      >
-        Discussion
-        {unread > 0 && (
-          <span className="grid place-items-center min-w-5 h-5 px-1 rounded-full bg-[var(--brass)] text-[#1b1408] text-xs font-semibold num">{unread}</span>
-        )}
-      </button>
-    );
-  }
+  const toggle = (
+    <button
+      className="btn btn-secondary h-10 px-4 text-sm"
+      aria-expanded={open}
+      onClick={() => {
+        setOpen((o) => !o);
+        setUnread(0);
+      }}
+    >
+      Discussion
+      {unread > 0 && !open && (
+        <span className="grid place-items-center min-w-5 h-5 px-1 rounded-full bg-[var(--brass)] text-[#1b1408] text-xs font-semibold num">{unread}</span>
+      )}
+    </button>
+  );
+
+  if (!open) return toggle;
 
   return (
-    <aside className="panel fixed bottom-5 right-5 z-40 w-[min(340px,calc(100vw-40px))] h-[440px] flex flex-col overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.5)]" aria-label="Discussion de la salle">
+    <>
+    {toggle}
+    <aside className="panel fixed top-[76px] right-4 z-40 w-[min(340px,calc(100vw-40px))] h-[440px] flex flex-col overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.5)]" aria-label="Discussion de la salle">
       <header className="flex items-center justify-between px-4 h-12 border-b border-[var(--line)]">
         <p className="font-medium">Discussion</p>
         <button className="btn btn-ghost h-8 px-2 text-sm" onClick={() => setOpen(false)}>Fermer</button>
@@ -80,5 +83,6 @@ export default function Chat({ roomId, playerName }) {
         <button className="btn btn-primary h-10 px-4 text-sm" disabled={!input.trim()}>Envoyer</button>
       </form>
     </aside>
+    </>
   );
 }

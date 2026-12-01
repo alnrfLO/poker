@@ -37,7 +37,7 @@ function Steps({ phase }) {
   );
 }
 
-export default function Table({ gameState, playerId, onAction, onNewRound, roomId, onLeave }) {
+export default function Table({ gameState, playerId, onAction, onNewRound, roomId, onLeave, headerAction }) {
   if (!gameState) {
     return (
       <div className="page items-center justify-center text-[var(--text-2)]">Connexion à la salle</div>
@@ -74,7 +74,10 @@ export default function Table({ gameState, playerId, onAction, onNewRound, roomI
           {roomId && <span className="text-sm text-[var(--text-2)] hidden sm:inline">Salle <span className="num text-[var(--ivory)]">{roomId}</span></span>}
         </div>
         <div className="hidden md:block">{!isWaiting && <Steps phase={phase} />}</div>
-        <button className="btn btn-ghost" onClick={onLeave}>Quitter la salle</button>
+        <div className="flex items-center gap-1">
+          {headerAction}
+          <button className="btn btn-ghost" onClick={onLeave}>Quitter</button>
+        </div>
       </header>
 
       <main className="flex-1 flex flex-col items-center justify-between gap-6 px-4 py-6 sm:py-8">
